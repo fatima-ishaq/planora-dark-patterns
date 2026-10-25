@@ -11,3 +11,17 @@
     color: #2D2A32;
   }
 }
+
+/* Variant B only: staggered "word highlight" used on loss-framing copy */
+@keyframes dp-highlight {
+  from { background-size: 0% 100%; }
+  to { background-size: 100% 100%; }
+}
+.dp-hl {
+  background-image: linear-gradient(#FFE08A, #FFE08A);
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  animation: dp-highlight 0.5s ease-out forwards;
+  padding: 0 2px;
+  border-radius: 3px;
+}

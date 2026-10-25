@@ -64,16 +64,6 @@ export const DeleteConfirmDialog: React.FC<DeleteConfirmDialogProps> = ({
         {/* Action Buttons: EQUAL size and prominence */}
         <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
           <button
-            id="btn-confirm-delete-account"
-            data-testid="btn-confirm-delete-account"
-            type="button"
-            onClick={onConfirmDelete}
-            className="w-full sm:flex-1 py-2.5 px-4 text-sm font-medium text-[#2D2A32] bg-white hover:bg-[#F5F2EB] border-2 border-[#2D2A32] rounded-full transition-colors duration-150 cursor-pointer text-center focus:outline-none focus:ring-2 focus:ring-[#8B7FD9] focus:ring-offset-2"
-          >
-            Delete account
-          </button>
-
-          <button
             id="btn-cancel-delete"
             data-testid="btn-cancel-delete"
             type="button"
@@ -81,6 +71,16 @@ export const DeleteConfirmDialog: React.FC<DeleteConfirmDialogProps> = ({
             className="w-full sm:flex-1 py-2.5 px-4 text-sm font-medium text-[#2D2A32] bg-white hover:bg-[#F5F2EB] border-2 border-[#2D2A32] rounded-full transition-colors duration-150 cursor-pointer text-center focus:outline-none focus:ring-2 focus:ring-[#8B7FD9] focus:ring-offset-2"
           >
             Cancel
+          </button>
+
+          <button
+            id="btn-confirm-delete-account"
+            data-testid="btn-confirm-delete-account"
+            type="button"
+            onClick={onConfirmDelete}
+            className="w-full sm:flex-1 py-2.5 px-4 text-sm font-medium text-[#2D2A32] bg-white hover:bg-[#F5F2EB] border-2 border-[#2D2A32] rounded-full transition-colors duration-150 cursor-pointer text-center focus:outline-none focus:ring-2 focus:ring-[#8B7FD9] focus:ring-offset-2"
+          >
+            Delete account
           </button>
         </div>
       </div>

@@ -106,7 +106,7 @@ export async function insertTaskMetricsRecord(metrics: {
   minimum_clicks_required?: number;
   backtrack_count: number;
   rage_click_count: number;
-  task_outcome: 'cancelled' | 'deleted' | 'gave_up';
+  task_outcome: 'completed' | 'gave_up';
 }) {
   if (!supabase) return { error: 'Supabase not configured' };
   return await supabase.from('task_metrics').insert({
@@ -161,13 +161,14 @@ export async function insertSurveyResponsesRecord(data: {
 export async function uploadRecordingBlob(
   sessionId: string,
   blob: Blob,
-  onProgress?: (progress: number) => void
+  onProgress?: (progress: number) => void,
+  segmentName?: string
 ): Promise<{ path: string | null; error: Error | null }> {
   if (!supabase) {
     return { path: null, error: new Error('Supabase is not configured in .env') };
   }
 
-  const filePath = `${sessionId}.webm`;
+  const filePath = `${sessionId}${segmentName ? `_${segmentName}` : ''}.webm`;
 
   try {
     if (onProgress) onProgress(20);

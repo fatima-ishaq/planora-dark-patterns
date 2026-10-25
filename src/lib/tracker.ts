@@ -21,7 +21,7 @@ export interface TaskMetricsData {
   minimum_clicks_required: number;
   backtrack_count: number;
   rage_click_count: number;
-  task_outcome: 'cancelled' | 'deleted' | 'gave_up';
+  task_outcome: 'completed' | 'gave_up';
 }
 
 interface RecentClick {
@@ -47,6 +47,7 @@ export class StudyTracker {
   private taskRageClicks: number = 0;
   private recentClicks: RecentClick[] = [];
   private currentRoute: string = '/';
+  private scrollContainer: HTMLElement | null = null;
 
   // Throttling
   private lastMouseMoveTime: number = 0;
@@ -88,12 +89,12 @@ export class StudyTracker {
     this.logCustomEvent('backtrack', { reason });
   }
 
-  public getTaskMetrics(outcome: 'cancelled' | 'deleted' | 'gave_up'): TaskMetricsData {
+  public getTaskMetrics(outcome: 'completed' | 'gave_up', minimumClicks: number = 2): TaskMetricsData {
     const elapsed = Math.round(performance.now() - this.taskStartTime);
     return {
       time_to_complete_ms: Math.max(elapsed, 0),
       total_clicks: this.taskClicks,
-      minimum_clicks_required: 2,
+      minimum_clicks_required: minimumClicks,
       backtrack_count: this.taskBacktracks,
       rage_click_count: this.taskRageClicks,
       task_outcome: outcome,
@@ -116,28 +117,23 @@ export class StudyTracker {
   }
 
   private calculatePercents(clientX: number, clientY: number): { x_pct: number; y_pct: number; w: number; h: number } {
-    const docWidth = Math.max(
-      document.documentElement.scrollWidth,
-      document.documentElement.clientWidth,
-      window.innerWidth || 1
-    );
-    const docHeight = Math.max(
-      document.documentElement.scrollHeight,
-      document.documentElement.clientHeight,
-      window.innerHeight || 1
-    );
+    const container = this.scrollContainer;
+    const rect = container?.getBoundingClientRect();
+    const scrollLeft = container?.scrollLeft || 0;
+    const scrollTop = container?.scrollTop || 0;
+    const contentWidth = Math.max(container?.scrollWidth || 0, container?.clientWidth || 1);
+    const contentHeight = Math.max(container?.scrollHeight || 0, container?.clientHeight || 1);
+    const localX = clientX - (rect?.left || 0) + scrollLeft;
+    const localY = clientY - (rect?.top || 0) + scrollTop;
 
-    const pageX = clientX + (window.scrollX || window.pageXOffset || 0);
-    const pageY = clientY + (window.scrollY || window.pageYOffset || 0);
-
-    const x_pct = Number(((pageX / docWidth) * 100).toFixed(3));
-    const y_pct = Number(((pageY / docHeight) * 100).toFixed(3));
+    const x_pct = Number(((localX / contentWidth) * 100).toFixed(3));
+    const y_pct = Number(((localY / contentHeight) * 100).toFixed(3));
 
     return {
       x_pct: Math.min(Math.max(x_pct, 0), 100),
       y_pct: Math.min(Math.max(y_pct, 0), 100),
-      w: window.innerWidth,
-      h: window.innerHeight,
+      w: container?.clientWidth || window.innerWidth,
+      h: container?.clientHeight || window.innerHeight,
     };
   }
 
@@ -164,11 +160,16 @@ export class StudyTracker {
   };
 
   private handleClick = (e: MouseEvent) => {
+    if (e.target instanceof Element && e.target.closest('[data-tracker-ignore-click]')) {
+      return;
+    }
+
     const now = performance.now();
     this.taskClicks += 1;
 
-    const pageX = e.clientX + (window.scrollX || window.pageXOffset || 0);
-    const pageY = e.clientY + (window.scrollY || window.pageYOffset || 0);
+    const rect = this.scrollContainer?.getBoundingClientRect();
+    const pageX = e.clientX - (rect?.left || 0) + (this.scrollContainer?.scrollLeft || 0);
+    const pageY = e.clientY - (rect?.top || 0) + (this.scrollContainer?.scrollTop || 0);
 
     // Rage click detection: 3+ clicks within 1s in a ~40px area
     this.recentClicks = this.recentClicks.filter((c) => now - c.t <= 1000);
@@ -212,10 +213,10 @@ export class StudyTracker {
     if (now - this.lastScrollTime < 150) return;
     this.lastScrollTime = now;
 
-    const scrollX = window.scrollX || window.pageXOffset || 0;
-    const scrollY = window.scrollY || window.pageYOffset || 0;
-    const docWidth = Math.max(document.documentElement.scrollWidth, window.innerWidth || 1);
-    const docHeight = Math.max(document.documentElement.scrollHeight, window.innerHeight || 1);
+    const container = this.scrollContainer;
+    if (!container) return;
+    const maxScrollX = Math.max(container.scrollWidth - container.clientWidth, 1);
+    const maxScrollY = Math.max(container.scrollHeight - container.clientHeight, 1);
 
     this.pushEvent({
       session_id: this.sessionId,
@@ -223,10 +224,10 @@ export class StudyTracker {
       task_number: this.currentTask,
       t_ms: this.getTimeOffsetMs(),
       event_type: 'scroll',
-      x_pct: Number(((scrollX / docWidth) * 100).toFixed(3)),
-      y_pct: Number(((scrollY / docHeight) * 100).toFixed(3)),
-      viewport_w: window.innerWidth,
-      viewport_h: window.innerHeight,
+      x_pct: Number(((container.scrollLeft / maxScrollX) * 100).toFixed(3)),
+      y_pct: Number(((container.scrollTop / maxScrollY) * 100).toFixed(3)),
+      viewport_w: container.clientWidth,
+      viewport_h: container.clientHeight,
       route: this.currentRoute,
       target_testid: null,
     });
@@ -276,9 +277,15 @@ export class StudyTracker {
   }
 
   private attachDOMListeners() {
+    this.attachScrollContainer();
     window.addEventListener('mousemove', this.handleMouseMove, { passive: true });
     window.addEventListener('click', this.handleClick, { capture: true, passive: true });
-    window.addEventListener('scroll', this.handleScroll, { passive: true });
+  }
+
+  public attachScrollContainer() {
+    if (this.scrollContainer) return;
+    this.scrollContainer = document.getElementById('main-content-viewport');
+    this.scrollContainer?.addEventListener('scroll', this.handleScroll, { passive: true });
   }
 
   public destroy() {
@@ -287,7 +294,8 @@ export class StudyTracker {
     }
     window.removeEventListener('mousemove', this.handleMouseMove);
     window.removeEventListener('click', this.handleClick, true);
-    window.removeEventListener('scroll', this.handleScroll);
+    this.scrollContainer?.removeEventListener('scroll', this.handleScroll);
+    this.scrollContainer = null;
     this.flush();
   }
 }

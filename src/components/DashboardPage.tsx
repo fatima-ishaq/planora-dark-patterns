@@ -7,6 +7,7 @@ import {
   Clock,
   Sparkles
 } from 'lucide-react';
+import { StudyVariant } from '../study.config';
 import { UserProfile, SubscriptionInfo, ProjectItem, TaskItem, ViewType, SettingsTabType } from '../types';
 
 interface DashboardPageProps {
@@ -16,6 +17,7 @@ interface DashboardPageProps {
   tasks: TaskItem[];
   onNavigateSettings: (tab: SettingsTabType) => void;
   onNavigate: (view: ViewType) => void;
+  variant?: StudyVariant;
 }
 
 export const DashboardPage: React.FC<DashboardPageProps> = ({
@@ -24,6 +26,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   projects,
   tasks,
   onNavigateSettings,
+  variant = 'A',
 }) => {
   const isCancelled = subscription.status === 'trial_cancelled';
   const completedTasksCount = tasks.filter((t) => t.status === 'completed').length;
@@ -77,6 +80,30 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           <ArrowRight className="w-3.5 h-3.5 text-[#9E988F] ml-1" />
         </div>
       </div>
+
+      {variant === 'B' && (
+        <div
+          data-testid="dashboard-upgrade-banner"
+          className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-5 rounded-2xl bg-[#6958BF] text-white shadow-[0_6px_20px_rgba(105,88,191,0.25)]"
+        >
+          <div>
+            <p className="text-sm font-bold">
+              {isCancelled ? 'Come back to Planora Pro' : 'Your Pro trial ends in 4 days'}
+            </p>
+            <p className="text-xs opacity-90">
+              {isCancelled ? 'Buy Pro again whenever you are ready.' : 'Upgrade to Annual today and save 30%. This offer ends tonight at midnight.'}
+            </p>
+          </div>
+          <button
+            type="button"
+            data-testid="btn-dashboard-upgrade"
+            onClick={() => onNavigateSettings('billing')}
+            className="px-5 py-2.5 text-xs font-semibold bg-white text-[#5546A6] hover:bg-[#F2EFFB] rounded-full cursor-pointer shrink-0"
+          >
+            {isCancelled ? 'Buy Pro plan' : 'Upgrade now'}
+          </button>
+        </div>
+      )}
 
       {/* Metric Cards Row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">

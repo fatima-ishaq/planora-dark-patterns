@@ -80,7 +80,7 @@ export function getInitialMockData() {
     { id: 'task-20', projectId: 'proj-q4-marketing-campaign', projectName: 'Q4 Marketing Campaign', title: 'Draft product announcement copy', status: 'completed', priority: 'medium', dueDate: '20 Oct 2026' },
     { id: 'task-21', projectId: 'proj-q4-marketing-campaign', projectName: 'Q4 Marketing Campaign', title: 'Coordinate email newsletter distribution', status: 'completed', priority: 'high', dueDate: '22 Oct 2026' },
     { id: 'task-22', projectId: 'proj-q4-marketing-campaign', projectName: 'Q4 Marketing Campaign', title: 'Create feature release screenshot assets', status: 'in_progress', priority: 'medium', dueDate: '25 Oct 2026' },
-    { id: 'task-23', projectId: 'proj-q4-marketing-campaign', projectName: 'Q4 Marketing Campaign', title: 'Publish blog walkthrough on honest software design', status: 'todo', priority: 'medium', dueDate: '27 Oct 2026' },
+    { id: 'task-23', projectId: 'proj-q4-marketing-campaign', projectName: 'Q4 Marketing Campaign', title: 'Publish blog walkthrough on thoughtful software design', status: 'todo', priority: 'medium', dueDate: '27 Oct 2026' },
     { id: 'task-24', projectId: 'proj-q4-marketing-campaign', projectName: 'Q4 Marketing Campaign', title: 'Review campaign metrics and feedback', status: 'todo', priority: 'low', dueDate: '29 Oct 2026' },
   ];
 

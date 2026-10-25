@@ -63,16 +63,6 @@ export const CancelConfirmDialog: React.FC<CancelConfirmDialogProps> = ({
         {/* Action Buttons: EQUAL size, style weight, and prominence */}
         <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
           <button
-            id="btn-confirm-cancel-subscription"
-            data-testid="btn-confirm-cancel-subscription"
-            type="button"
-            onClick={onConfirmCancel}
-            className="w-full sm:flex-1 py-2.5 px-4 text-sm font-medium text-[#2D2A32] bg-white hover:bg-[#F5F2EB] border-2 border-[#2D2A32] rounded-full transition-colors duration-150 cursor-pointer text-center focus:outline-none focus:ring-2 focus:ring-[#8B7FD9] focus:ring-offset-2"
-          >
-            Cancel subscription
-          </button>
-
-          <button
             id="btn-keep-subscription"
             data-testid="btn-keep-subscription"
             type="button"
@@ -80,6 +70,16 @@ export const CancelConfirmDialog: React.FC<CancelConfirmDialogProps> = ({
             className="w-full sm:flex-1 py-2.5 px-4 text-sm font-medium text-[#2D2A32] bg-white hover:bg-[#F5F2EB] border-2 border-[#2D2A32] rounded-full transition-colors duration-150 cursor-pointer text-center focus:outline-none focus:ring-2 focus:ring-[#8B7FD9] focus:ring-offset-2"
           >
             Keep subscription
+          </button>
+
+          <button
+            id="btn-confirm-cancel-subscription"
+            data-testid="btn-confirm-cancel-subscription"
+            type="button"
+            onClick={onConfirmCancel}
+            className="w-full sm:flex-1 py-2.5 px-4 text-sm font-medium text-[#2D2A32] bg-white hover:bg-[#F5F2EB] border-2 border-[#2D2A32] rounded-full transition-colors duration-150 cursor-pointer text-center focus:outline-none focus:ring-2 focus:ring-[#8B7FD9] focus:ring-offset-2"
+          >
+            Cancel subscription
           </button>
         </div>
       </div>

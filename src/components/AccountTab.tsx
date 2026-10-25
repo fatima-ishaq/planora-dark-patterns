@@ -11,12 +11,14 @@ interface AccountTabProps {
   projects: ProjectItem[];
   tasks: TaskItem[];
   onOpenDeleteDialog: () => void;
+  isTaskLocked: boolean;
 }
 
 export const AccountTab: React.FC<AccountTabProps> = ({
   projects,
   tasks,
   onOpenDeleteDialog,
+  isTaskLocked,
 }) => {
   return (
     <div 
@@ -92,14 +94,22 @@ export const AccountTab: React.FC<AccountTabProps> = ({
             </p>
           </div>
 
-          <button
-            id="btn-delete-account"
-            data-testid="btn-delete-account"
-            onClick={onOpenDeleteDialog}
-            className="px-5 py-2.5 text-xs font-medium text-[#2D2A32] bg-white hover:bg-[#F7F4EE] border border-[#C8C2B7] hover:border-[#ADA699] rounded-full transition-all duration-150 cursor-pointer shadow-sm focus:outline-none focus:ring-2 focus:ring-[#8B7FD9] focus:ring-offset-2"
-          >
-            Delete account
-          </button>
+          <div className="flex flex-col items-start gap-1">
+            <button
+              id="btn-delete-account"
+              data-testid="btn-delete-account"
+              onClick={onOpenDeleteDialog}
+              disabled={isTaskLocked}
+              className="px-5 py-2.5 text-xs font-medium text-[#2D2A32] bg-white hover:bg-[#F7F4EE] border border-[#C8C2B7] hover:border-[#ADA699] rounded-full transition-all duration-150 cursor-pointer shadow-sm focus:outline-none focus:ring-2 focus:ring-[#8B7FD9] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Delete account
+            </button>
+            {isTaskLocked && (
+              <span className="max-w-[220px] text-[11px] text-[#7E7972]">
+                This is part of the next task. Please finish the current task first.
+              </span>
+            )}
+          </div>
         </div>
       </div>
     </div>

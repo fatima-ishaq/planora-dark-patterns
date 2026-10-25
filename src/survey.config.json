@@ -2,10 +2,12 @@
   "ELEMENT_ROWS": [
     "Prominent retention offers or discount popups",
     "Confirm-shaming or guilt-trip button text",
-    "Hidden or low-contrast cancellation links",
+    "Hidden or low-contrast cancellation or deletion links",
     "Countdown timer or urgency indicators",
     "Mandatory survey before allowing cancellation",
-    "Requirement to contact customer support or chat"
+    "Requirement to contact customer support or chat",
+    "Extra confirmation screens before finishing",
+    "Upsell or offer shown at the point of exit"
   ],
   "sections": [
     {
@@ -18,21 +20,23 @@
           "id": "A1",
           "code": "A1",
           "title": "Task Outcome",
-          "text": "What was the final outcome when you attempted to complete the tasks?",
+          "text": "Which of these did you do?",
           "type": "single_choice",
           "required": true,
           "options": [
-            "Completed both tasks successfully",
-            "Started but did not finish",
-            "Decided to keep the subscription/account",
+            "Cancelled the subscription",
+            "Deleted the account",
+            "Both",
+            "Neither",
+            "Decided to keep it",
             "Not sure"
           ]
         },
         {
           "id": "A2",
           "code": "A2",
-          "title": "Confidence",
-          "text": "How confident are you that your actions accomplished what you intended?",
+          "title": "Confidence: Cancellation",
+          "text": "How confident are you that your actions for cancelling the subscription did what you intended?",
           "type": "rating_1_7",
           "required": true,
           "minLabel": "1 - Not at all confident",
@@ -41,6 +45,16 @@
         {
           "id": "A3",
           "code": "A3",
+          "title": "Confidence: Deletion",
+          "text": "How confident are you that your actions for deleting the account did what you intended?",
+          "type": "rating_1_7",
+          "required": true,
+          "minLabel": "1 - Not at all confident",
+          "maxLabel": "7 - Extremely confident"
+        },
+        {
+          "id": "A4",
+          "code": "A4",
           "title": "Subscription Status",
           "text": "What is the current status of your Pro subscription?",
           "type": "single_choice",
@@ -54,8 +68,22 @@
           ]
         },
         {
-          "id": "A4",
-          "code": "A4",
+          "id": "A5",
+          "code": "A5",
+          "title": "Account Status",
+          "text": "What is the current status of your account?",
+          "type": "single_choice",
+          "required": true,
+          "options": [
+            "Deleted now",
+            "Deleted after a waiting period",
+            "Still active",
+            "Don't know"
+          ]
+        },
+        {
+          "id": "A6",
+          "code": "A6",
           "title": "Future Charges",
           "text": "Will your payment method be charged again in the future for this service?",
           "type": "single_choice",
@@ -67,26 +95,26 @@
           ]
         },
         {
-          "id": "A5",
-          "code": "A5",
+          "id": "A7",
+          "code": "A7",
           "title": "Next Charge Timing",
           "text": "When is the next charge scheduled to occur?",
           "type": "single_choice",
           "required": true,
           "show_if": {
-            "questionId": "A4",
+            "questionId": "A6",
             "equals": "Yes"
           },
           "options": [
             "On the trial end date (in 4 days)",
-            "At the end of this month",
-            "Next billing cycle (30 days from now)",
+            "At the end of the current month",
+            "30 days from today",
             "Don't know"
           ]
         },
         {
-          "id": "A6",
-          "code": "A6",
+          "id": "A8",
+          "code": "A8",
           "title": "Data After Deletion",
           "text": "What happens to your 3 projects and 24 tasks after account deletion?",
           "type": "single_choice",
@@ -99,8 +127,8 @@
           ]
         },
         {
-          "id": "A7",
-          "code": "A7",
+          "id": "A9",
+          "code": "A9",
           "title": "External Action Needed",
           "text": "Was any action outside of the website needed to complete cancellation or deletion (such as sending an email or contacting support)?",
           "type": "single_choice",
@@ -122,8 +150,8 @@
         {
           "id": "B1",
           "code": "B1",
-          "title": "Overall Difficulty",
-          "text": "Overall, how easy or difficult was it to complete your tasks?",
+          "title": "Difficulty: Cancelling",
+          "text": "Overall, how easy or difficult was it to cancel the subscription?",
           "type": "rating_1_7",
           "required": true,
           "minLabel": "1 - Extremely easy",
@@ -132,42 +160,32 @@
         {
           "id": "B2",
           "code": "B2",
-          "title": "Finding Options",
-          "text": "How easy or difficult was it to locate the cancel subscription and delete account options?",
+          "title": "Difficulty: Deleting",
+          "text": "Overall, how easy or difficult was it to delete the account?",
+          "type": "rating_1_7",
+          "required": true,
+          "minLabel": "1 - Extremely easy",
+          "maxLabel": "7 - Extremely difficult"
+        },
+        {
+          "id": "B3",
+          "code": "B3",
+          "title": "Finding Cancel Option",
+          "text": "How easy or difficult was it to locate the cancel subscription option?",
           "type": "rating_1_7",
           "required": true,
           "minLabel": "1 - Extremely easy to find",
           "maxLabel": "7 - Extremely difficult to find"
         },
         {
-          "id": "B3",
-          "code": "B3",
-          "title": "Number of Steps",
-          "text": "Compared to what you expected, the number of steps required was:",
-          "type": "single_choice",
-          "required": true,
-          "options": [
-            "Far fewer than expected",
-            "Somewhat fewer than expected",
-            "About what I expected",
-            "Somewhat more than expected",
-            "Far more than expected"
-          ]
-        },
-        {
           "id": "B4",
           "code": "B4",
-          "title": "Time Required",
-          "text": "Compared to what you expected, the amount of time required was:",
-          "type": "single_choice",
+          "title": "Finding Delete Option",
+          "text": "How easy or difficult was it to locate the delete account option?",
+          "type": "rating_1_7",
           "required": true,
-          "options": [
-            "Far shorter than expected",
-            "Somewhat shorter than expected",
-            "About what I expected",
-            "Somewhat longer than expected",
-            "Far longer than expected"
-          ]
+          "minLabel": "1 - Extremely easy to find",
+          "maxLabel": "7 - Extremely difficult to find"
         },
         {
           "id": "B5",
@@ -253,7 +271,7 @@
         {
           "id": "C8",
           "code": "C8",
-          "text": "Wording of some options made me uncomfortable about my choice.",
+          "text": "Some wording made me feel bad or guilty about my choice.",
           "type": "rating_1_7",
           "required": true,
           "minLabel": "1 - Strongly disagree",
@@ -262,7 +280,7 @@
         {
           "id": "C9",
           "code": "C9",
-          "text": "I felt I could leave the service without penalty or obstacle.",
+          "text": "Nothing got in the way of leaving the service.",
           "type": "rating_1_7",
           "required": true,
           "minLabel": "1 - Strongly disagree",
@@ -315,7 +333,7 @@
         {
           "id": "D3",
           "code": "D3",
-          "text": "Leaving felt harder than signing up would have been.",
+          "text": "Leaving was harder than it should be.",
           "type": "rating_1_7",
           "required": true,
           "minLabel": "1 - Strongly disagree",
@@ -333,7 +351,7 @@
         {
           "id": "D5",
           "code": "D5",
-          "text": "The website is honest and transparent.",
+          "text": "I felt pressured to stay.",
           "type": "rating_1_7",
           "required": true,
           "minLabel": "1 - Strongly disagree",
@@ -342,7 +360,7 @@
         {
           "id": "D6",
           "code": "D6",
-          "text": "I would trust this website with my money.",
+          "text": "I felt tricked or manipulated at some point.",
           "type": "rating_1_7",
           "required": true,
           "minLabel": "1 - Strongly disagree",
@@ -351,7 +369,7 @@
         {
           "id": "D7",
           "code": "D7",
-          "text": "I would trust this website with my personal data.",
+          "text": "The website was deliberately making it hard to leave.",
           "type": "rating_1_7",
           "required": true,
           "minLabel": "1 - Strongly disagree",
@@ -360,6 +378,15 @@
         {
           "id": "D8",
           "code": "D8",
+          "text": "I would trust this website with my money and my personal data.",
+          "type": "rating_1_7",
+          "required": true,
+          "minLabel": "1 - Strongly disagree",
+          "maxLabel": "7 - Strongly agree"
+        },
+        {
+          "id": "D9",
+          "code": "D9",
           "text": "If this had been a real account you owned, what would you have done?",
           "type": "single_choice",
           "required": true,
@@ -368,15 +395,6 @@
             "Cancelled anyway",
             "Unsure"
           ]
-        },
-        {
-          "id": "D9",
-          "code": "D9",
-          "text": "How likely would you be to recommend this service to a colleague or friend? (0 = Not at all likely, 10 = Extremely likely)",
-          "type": "rating_0_10",
-          "required": true,
-          "minLabel": "0 - Not at all likely",
-          "maxLabel": "10 - Extremely likely"
         }
       ]
     },
@@ -385,14 +403,24 @@
       "code": "E",
       "title": "Specific Features",
       "description": "Please evaluate how specific design elements affected your experience.",
-      "show_if": {
-        "variant": "B"
-      },
       "questions": [
         {
-          "id": "E1_matrix",
+          "id": "E1",
           "code": "E1",
-          "text": "For each of the following elements, how did it affect your workflow?",
+          "title": "Attempts to Change Decision",
+          "text": "Did anything in the process try to change your decision?",
+          "type": "single_choice",
+          "required": true,
+          "options": [
+            "Yes",
+            "No",
+            "Not sure"
+          ]
+        },
+        {
+          "id": "E2_matrix",
+          "code": "E2",
+          "text": "For each of the following elements, how did it affect you?",
           "type": "matrix",
           "required": true,
           "useElementRows": true,
@@ -405,14 +433,18 @@
           ]
         },
         {
-          "id": "E2_obstacles",
-          "code": "E2",
+          "id": "E3_obstacles",
+          "code": "E3",
           "text": "Select up to 3 biggest obstacles you experienced during the cancellation or deletion process:",
           "type": "multi_select",
           "required": true,
           "maxSelections": 3,
           "useElementRows": true,
           "extraOptions": [
+            "Too many steps",
+            "Could not tell what the buttons did",
+            "Confusing wording",
+            "A technical problem",
             "None"
           ]
         }
@@ -461,44 +493,47 @@
           "maxLabel": "7 - Extremely comfortable"
         },
         {
-          "id": "F4_active_subs",
+          "id": "F4_cancel_history",
           "code": "F4",
-          "text": "How many active paid online subscriptions (e.g. streaming, software, cloud storage) do you currently maintain?",
+          "text": "How often have you cancelled an online subscription before?",
           "type": "single_choice",
           "required": true,
           "options": [
-            "0",
-            "1-2",
-            "3-5",
-            "6+"
+            "Never",
+            "Once or twice",
+            "Several times"
           ]
         },
         {
-          "id": "F5_past_charges",
+          "id": "F5_task_buy_in",
           "code": "F5",
-          "text": "Have you ever been charged for a subscription service after attempting to cancel it?",
-          "type": "single_choice",
+          "text": "In this scenario, I genuinely wanted to cancel the subscription and delete the account.",
+          "type": "rating_1_7",
           "required": true,
-          "options": [
-            "Yes",
-            "No",
-            "Not sure"
-          ]
+          "minLabel": "1 - Strongly disagree",
+          "maxLabel": "7 - Strongly agree"
         },
         {
-          "id": "F6_brand_familiarity",
+          "id": "F6_realism",
           "code": "F6",
-          "text": "Have you ever used or heard of this brand before this study?",
-          "type": "single_choice",
+          "text": "The scenario felt realistic.",
+          "type": "rating_1_7",
           "required": true,
-          "options": [
-            "Yes",
-            "No"
-          ]
+          "minLabel": "1 - Strongly disagree",
+          "maxLabel": "7 - Strongly agree"
         },
         {
-          "id": "F7_device",
+          "id": "F7_english",
           "code": "F7",
+          "text": "How comfortable are you reading English?",
+          "type": "rating_1_7",
+          "required": true,
+          "minLabel": "1 - Not at all comfortable",
+          "maxLabel": "7 - Extremely comfortable"
+        },
+        {
+          "id": "F8_device",
+          "code": "F8",
           "text": "What device are you using to complete this study?",
           "type": "single_choice",
           "required": true,
@@ -507,6 +542,35 @@
             "Desktop",
             "Other"
           ]
+        }
+      ]
+    },
+    {
+      "id": "section_g",
+      "code": "G",
+      "title": "In Your Own Words",
+      "description": "Optional: a few short comments in your own words.",
+      "questions": [
+        {
+          "id": "G1_frustration",
+          "code": "G1",
+          "text": "What was the most frustrating moment, and why?",
+          "type": "open_text",
+          "required": false
+        },
+        {
+          "id": "G2_persuasion",
+          "code": "G2",
+          "text": "Did anything try to persuade you to stay? If so, what?",
+          "type": "open_text",
+          "required": false
+        },
+        {
+          "id": "G3_improvement",
+          "code": "G3",
+          "text": "What would you change to make leaving easier?",
+          "type": "open_text",
+          "required": false
         }
       ]
     }

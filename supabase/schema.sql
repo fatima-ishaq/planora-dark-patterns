@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS public.task_metrics (
     minimum_clicks_required INTEGER NOT NULL DEFAULT 2,
     backtrack_count INTEGER NOT NULL DEFAULT 0,
     rage_click_count INTEGER NOT NULL DEFAULT 0,
-    task_outcome TEXT NOT NULL, -- 'cancelled', 'deleted', 'gave_up'
+    task_outcome TEXT NOT NULL, -- 'completed', 'gave_up'
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 

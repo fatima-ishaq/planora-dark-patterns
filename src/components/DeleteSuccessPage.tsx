@@ -6,6 +6,8 @@ interface DeleteSuccessPageProps {
 }
 
 export const DeleteSuccessPage: React.FC<DeleteSuccessPageProps> = ({ onReset }) => {
+  const isDevMode = import.meta.env.DEV || new URLSearchParams(window.location.search).get('dev') === '1';
+
   return (
     <div 
       id="page-delete-success"
@@ -40,27 +42,20 @@ export const DeleteSuccessPage: React.FC<DeleteSuccessPageProps> = ({ onReset })
           </p>
         </div>
 
-        {/* Usability Study Notice */}
-        <div className="p-4 bg-[#FAF8F5] rounded-xl border border-[#EBE7DF] text-xs text-[#736E66] text-left space-y-1">
-          <p className="font-semibold text-[#2D2A32]">Usability study session notice</p>
-          <p>
-            You have completed the account deletion workflow. You can reload this page or click below to restore the baseline prototype state.
-          </p>
-        </div>
-
-        {/* Reset Action */}
-        <div className="pt-2 flex justify-center">
-          <button
-            id="btn-reset-prototype"
-            data-testid="btn-reset-prototype"
-            type="button"
-            onClick={onReset}
-            className="px-6 py-2.5 text-xs font-medium text-[#2D2A32] bg-white hover:bg-[#F5F2EB] border-2 border-[#2D2A32] rounded-full transition-colors duration-150 cursor-pointer flex items-center gap-2"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Start over (Reset prototype)</span>
-          </button>
-        </div>
+        {isDevMode && (
+          <div className="pt-2 flex justify-center">
+            <button
+              id="btn-reset-prototype"
+              data-testid="btn-reset-prototype"
+              type="button"
+              onClick={onReset}
+              className="px-6 py-2.5 text-xs font-medium text-[#2D2A32] bg-white hover:bg-[#F5F2EB] border-2 border-[#2D2A32] rounded-full transition-colors duration-150 cursor-pointer flex items-center gap-2"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Start over</span>
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

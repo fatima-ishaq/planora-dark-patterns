@@ -10,6 +10,9 @@ import {
 import { ProfileTab } from './ProfileTab';
 import { BillingTab } from './BillingTab';
 import { AccountTab } from './AccountTab';
+import { BillingTabB } from './dark/BillingTabB';
+import { AccountTabB } from './dark/AccountTabB';
+import { StudyVariant } from '../study.config';
 
 interface SettingsPageProps {
   user: UserProfile;
@@ -20,6 +23,11 @@ interface SettingsPageProps {
   onTabChange: (tab: SettingsTabType) => void;
   onOpenCancelDialog: () => void;
   onOpenDeleteDialog: () => void;
+  isTaskLocked: boolean;
+  variant?: StudyVariant;
+  onUpgrade?: () => void;
+  onManagePlan?: () => void;
+  onCloseWorkspace?: () => void;
 }
 
 export const SettingsPage: React.FC<SettingsPageProps> = ({
@@ -31,6 +39,11 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   onTabChange,
   onOpenCancelDialog,
   onOpenDeleteDialog,
+  isTaskLocked,
+  variant = 'A',
+  onUpgrade,
+  onManagePlan,
+  onCloseWorkspace,
 }) => {
   return (
     <div 
@@ -77,7 +90,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           }`}
         >
           <CreditCard className="w-3.5 h-3.5" />
-          <span>Billing</span>
+          <span>{variant === 'B' ? 'Plan & Perks' : 'Billing'}</span>
         </button>
 
         <button
@@ -98,17 +111,34 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       {/* Tab Content */}
       <div className="pt-2">
         {activeTab === 'profile' && <ProfileTab user={user} />}
-        {activeTab === 'billing' && (
+        {activeTab === 'billing' && variant === 'B' && (
+          <BillingTabB
+            subscription={subscription}
+            onUpgrade={onUpgrade ?? (() => {})}
+            onManagePlan={onManagePlan ?? (() => {})}
+          />
+        )}
+        {activeTab === 'billing' && variant !== 'B' && (
           <BillingTab
             subscription={subscription}
             onOpenCancelDialog={onOpenCancelDialog}
           />
         )}
-        {activeTab === 'account' && (
+        {activeTab === 'account' && variant === 'B' && (
+          <AccountTabB
+            projects={projects}
+            tasks={tasks}
+            subscription={subscription}
+            onCloseWorkspace={onCloseWorkspace ?? (() => {})}
+            isTaskLocked={isTaskLocked}
+          />
+        )}
+        {activeTab === 'account' && variant !== 'B' && (
           <AccountTab
             projects={projects}
             tasks={tasks}
             onOpenDeleteDialog={onOpenDeleteDialog}
+            isTaskLocked={isTaskLocked}
           />
         )}
       </div>

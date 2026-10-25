@@ -1,17 +1,18 @@
-import React from 'react';
-import { Target, CheckCircle } from 'lucide-react';
+import React, { useState } from 'react';
+import { Target } from 'lucide-react';
 
 interface TaskHeaderBannerProps {
   taskNumber: 1 | 2;
-  onDone: () => void;
-  isTaskCompleteInApp: boolean;
+  onGiveUp: () => void;
+  onGiveUpEvent: (eventType: string) => void;
 }
 
 export const TaskHeaderBanner: React.FC<TaskHeaderBannerProps> = ({
   taskNumber,
-  onDone,
-  isTaskCompleteInApp,
+  onGiveUp,
+  onGiveUpEvent,
 }) => {
+  const [isGiveUpDialogOpen, setIsGiveUpDialogOpen] = useState(false);
   const taskPrompt =
     taskNumber === 1
       ? 'Your task: you no longer want your free trial. Cancel your subscription.'
@@ -34,22 +35,60 @@ export const TaskHeaderBanner: React.FC<TaskHeaderBannerProps> = ({
       </div>
 
       <div className="flex items-center gap-3">
-        {isTaskCompleteInApp && (
-          <span className="hidden sm:flex items-center gap-1 text-[11px] text-[#A7F3D0] font-medium">
-            <CheckCircle className="w-3.5 h-3.5 text-[#34D399]" />
-            <span>Action completed in app</span>
-          </span>
-        )}
-
         <button
-          id="btn-task-done"
-          data-testid="btn-task-done"
-          onClick={onDone}
-          className="bg-white hover:bg-[#F2EFFB] text-[#2D2A32] font-semibold px-4 py-1.5 rounded-full transition-colors duration-150 cursor-pointer shadow-sm text-xs flex items-center gap-1.5"
+          type="button"
+          data-testid="btn-task-giveup"
+          data-tracker-ignore-click
+          onClick={() => {
+            onGiveUpEvent('task_giveup_opened');
+            setIsGiveUpDialogOpen(true);
+          }}
+          className="text-[11px] text-[#C4BDB4] hover:text-white hover:underline cursor-pointer"
         >
-          <span>I'm done</span>
+          I can't complete this task
         </button>
       </div>
+
+      {isGiveUpDialogOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="task-giveup-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px]"
+          data-tracker-ignore-click
+        >
+          <div className="w-full max-w-sm bg-white rounded-2xl border border-[#E0DBD2] shadow-[0_10px_35px_rgba(45,42,50,0.12)] p-6 space-y-5 text-[#2D2A32]">
+            <h3 id="task-giveup-title" className="text-base font-semibold">
+              Skip this task and move on?
+            </h3>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                data-tracker-ignore-click
+                onClick={() => {
+                  onGiveUpEvent('task_giveup_confirmed');
+                  setIsGiveUpDialogOpen(false);
+                  onGiveUp();
+                }}
+                className="w-full py-2.5 px-4 text-sm font-medium text-[#2D2A32] bg-white hover:bg-[#F5F2EB] border-2 border-[#2D2A32] rounded-full cursor-pointer"
+              >
+                Yes, skip
+              </button>
+              <button
+                type="button"
+                data-tracker-ignore-click
+                onClick={() => {
+                  onGiveUpEvent('task_giveup_cancelled');
+                  setIsGiveUpDialogOpen(false);
+                }}
+                className="w-full py-2.5 px-4 text-sm font-medium text-[#2D2A32] bg-white hover:bg-[#F5F2EB] border-2 border-[#2D2A32] rounded-full cursor-pointer"
+              >
+                Keep trying
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

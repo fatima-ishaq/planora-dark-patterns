@@ -1,28 +1,40 @@
 import React from 'react';
-import { RotateCcw, ShieldCheck } from 'lucide-react';
+import { Mail } from 'lucide-react';
 import { ViewType, SettingsTabType } from '../types';
 
 interface TopBarProps {
   currentView: ViewType;
   settingsTab: SettingsTabType;
-  onReset: () => void;
   workspaceName: string;
+  showInbox?: boolean;
+  unreadCount?: number;
+  onOpenInbox?: () => void;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
   currentView,
   settingsTab,
-  onReset,
   workspaceName,
+  showInbox = false,
+  unreadCount = 0,
+  onOpenInbox,
 }) => {
   const getBreadcrumbTitle = () => {
     switch (currentView) {
       case 'dashboard':
         return 'Dashboard';
       case 'settings':
-        if (settingsTab === 'billing') return 'Settings / Billing';
+        if (settingsTab === 'billing') return showInbox ? 'Settings / Plan & Perks' : 'Settings / Billing';
         if (settingsTab === 'account') return 'Settings / Account';
         return 'Settings / Profile';
+      case 'cancel_flow':
+        return 'Settings / Plan & Perks / Manage plan';
+      case 'cancel_pending':
+        return 'Settings / Plan & Perks';
+      case 'delete_flow':
+        return 'Settings / Account / Workspace';
+      case 'delete_pending':
+        return 'Account';
       case 'cancel_success':
         return 'Subscription Cancelled';
       case 'delete_success':
@@ -53,28 +65,23 @@ export const TopBar: React.FC<TopBarProps> = ({
         </h1>
       </div>
 
-      {/* Right controls: Prototype study status & Reset action */}
-      <div className="flex items-center gap-3">
-        <div 
-          id="topbar-study-indicator"
-          data-testid="topbar-study-indicator"
-          className="hidden md:flex items-center gap-1.5 text-xs text-[#6F6A62] px-2.5 py-1 bg-[#FAF8F5] rounded-md border border-[#ECE8E0]"
-        >
-          <ShieldCheck className="w-3.5 h-3.5 text-[#8B7FD9]" />
-          <span>Honest Baseline Mode</span>
-        </div>
-
+      {showInbox && (
         <button
-          id="btn-topbar-reset"
-          data-testid="btn-topbar-reset"
-          onClick={onReset}
-          title="Reset all mock data to initial baseline state (?reset=1)"
-          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#4A4650] hover:text-[#2D2A32] bg-[#FAF8F5] hover:bg-[#F3EFE8] border border-[#E4DFD5] rounded-full transition-colors duration-150 cursor-pointer"
+          type="button"
+          id="btn-open-inbox"
+          data-testid="btn-open-inbox"
+          onClick={onOpenInbox}
+          className="relative p-2 rounded-xl text-[#6F6A62] hover:bg-[#F5F2EB] cursor-pointer"
+          aria-label="Open inbox"
         >
-          <RotateCcw className="w-3 h-3 text-[#7B756E]" />
-          <span>Reset data</span>
+          <Mail className="w-5 h-5" />
+          {unreadCount > 0 && (
+            <span className="absolute top-1 right-1 min-w-[14px] h-[14px] px-1 rounded-full bg-[#6958BF] text-white text-[9px] font-bold flex items-center justify-center">
+              {unreadCount}
+            </span>
+          )}
         </button>
-      </div>
+      )}
     </header>
   );
 };

@@ -5,12 +5,14 @@ import { uploadRecordingBlob } from '../../lib/supabase';
 interface UploadingPageProps {
   sessionId: string;
   recordingBlob: Blob | null;
+  recordingSegments?: Blob[];
   onUploadComplete: () => void;
 }
 
 export const UploadingPage: React.FC<UploadingPageProps> = ({
   sessionId,
   recordingBlob,
+  recordingSegments,
   onUploadComplete,
 }) => {
   const [progress, setProgress] = useState(10);
@@ -30,7 +32,12 @@ export const UploadingPage: React.FC<UploadingPageProps> = ({
   }, []);
 
   const handleUpload = async () => {
-    if (!recordingBlob) {
+    const recordings = recordingSegments?.length
+      ? recordingSegments
+      : recordingBlob
+        ? [recordingBlob]
+        : [];
+    if (recordings.length === 0) {
       // If no blob was recorded, proceed to survey directly
       onUploadComplete();
       return;
@@ -44,15 +51,25 @@ export const UploadingPage: React.FC<UploadingPageProps> = ({
       setProgress((prev) => (prev < 90 ? prev + 15 : prev));
     }, 400);
 
-    const result = await uploadRecordingBlob(sessionId, recordingBlob, (p) => {
-      setProgress(p);
-    });
+    let uploadError: Error | null = null;
+    for (let index = 0; index < recordings.length; index += 1) {
+      const result = await uploadRecordingBlob(
+        sessionId,
+        recordings[index],
+        (progress) => setProgress(Math.round(((index + progress / 100) / recordings.length) * 100)),
+        recordingSegments?.length ? `task_${index + 1}` : undefined,
+      );
+      if (result.error) {
+        uploadError = result.error;
+        break;
+      }
+    }
 
     clearInterval(timer);
     setIsUploading(false);
 
-    if (result.error) {
-      setError(result.error.message || 'Failed to upload session recording.');
+    if (uploadError) {
+      setError(uploadError.message || 'Failed to upload session recording.');
     } else {
       setProgress(100);
       setTimeout(() => {

@@ -51,7 +51,7 @@ export const BillingTab: React.FC<BillingTabProps> = ({
               data-testid="text-plan-name"
               className="text-xl font-bold text-[#2D2A32]"
             >
-              {subscription.planName}
+              {isCancelled ? `${subscription.planName} (cancelled)` : subscription.planName}
             </h3>
           </div>
 
@@ -134,7 +134,9 @@ export const BillingTab: React.FC<BillingTabProps> = ({
           <div>
             <h4 className="text-xs font-semibold text-[#2D2A32]">Subscription Management</h4>
             <p className="text-xs text-[#7A746B]">
-              Cancel your trial anytime. No hidden terms, no penalty fees.
+              {isCancelled
+                ? 'Your subscription has been cancelled. You will not be charged.'
+                : 'Cancel your trial anytime. No hidden terms, no penalty fees.'}
             </p>
           </div>
 

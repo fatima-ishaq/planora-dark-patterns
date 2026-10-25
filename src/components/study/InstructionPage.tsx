@@ -7,6 +7,7 @@ interface InstructionPageProps {
   onRecordingStarted: (startTimeMs: number) => void;
   onExit: () => void;
   onEarlyEnded: () => void;
+  recordingEndedEarly: boolean;
 }
 
 export const InstructionPage: React.FC<InstructionPageProps> = ({
@@ -14,6 +15,7 @@ export const InstructionPage: React.FC<InstructionPageProps> = ({
   onRecordingStarted,
   onExit,
   onEarlyEnded,
+  recordingEndedEarly,
 }) => {
   const [isRequesting, setIsRequesting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -75,7 +77,7 @@ export const InstructionPage: React.FC<InstructionPageProps> = ({
         </div>
 
         {/* Error State */}
-        {errorMessage && (
+        {(errorMessage || recordingEndedEarly) && (
           <div 
             id="recording-error-banner"
             data-testid="recording-error-banner"
@@ -84,8 +86,14 @@ export const InstructionPage: React.FC<InstructionPageProps> = ({
             <div className="flex items-start gap-2">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold">Screen recording required</p>
-                <p>{errorMessage}</p>
+                <p className="font-semibold">
+                  {recordingEndedEarly ? 'Screen recording stopped' : 'Screen recording required'}
+                </p>
+                <p>
+                  {recordingEndedEarly
+                    ? 'Screen sharing was stopped, so the study was paused. Start screen sharing again to continue.'
+                    : errorMessage}
+                </p>
               </div>
             </div>
           </div>

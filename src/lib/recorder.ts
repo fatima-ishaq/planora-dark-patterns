@@ -38,8 +38,6 @@ export class ScreenRecordingManager {
 
     this.onStopCallback = onAutoStop;
     this.onEarlyEndedCallback = onEarlyEnded;
-    this.recordedChunks = [];
-
     try {
       // Prompt user to select "This Tab"
       // preferCurrentTab is supported in modern Chrome & Edge
@@ -62,36 +60,7 @@ export class ScreenRecordingManager {
         };
       }
 
-      // Determine supported mimeType
-      const mimeTypes = [
-        'video/webm;codecs=vp9',
-        'video/webm;codecs=vp8',
-        'video/webm',
-      ];
-      const selectedMimeType = mimeTypes.find((type) => MediaRecorder.isTypeSupported(type)) || 'video/webm';
-
-      const recorder = new MediaRecorder(stream, {
-        mimeType: selectedMimeType,
-        videoBitsPerSecond: STUDY_CONFIG.VIDEO_BITRATE,
-      });
-
-      recorder.ondataavailable = (e) => {
-        if (e.data && e.data.size > 0) {
-          this.recordedChunks.push(e.data);
-        }
-      };
-
-      recorder.onstop = () => {
-        const fullBlob = new Blob(this.recordedChunks, { type: 'video/webm' });
-        this.cleanupStream();
-        if (this.onStopCallback) {
-          this.onStopCallback(fullBlob);
-        }
-      };
-
-      // Request data in chunks every 1 second
-      recorder.start(1000);
-      this.mediaRecorder = recorder;
+      this.startSegment();
 
       // Set auto-stop timer at MAX_RECORDING_MINUTES
       const maxMs = STUDY_CONFIG.MAX_RECORDING_MINUTES * 60 * 1000;
@@ -110,24 +79,72 @@ export class ScreenRecordingManager {
   }
 
   public stopCapture(): Promise<Blob> {
+    if (this.autoStopTimer) {
+      clearTimeout(this.autoStopTimer);
+      this.autoStopTimer = null;
+    }
+
+    return this.stopSegment().then((blob) => {
+      this.cleanupStream();
+      if (this.onStopCallback) {
+        this.onStopCallback(blob);
+      }
+      return blob;
+    });
+  }
+
+  /**
+   * Ends the current video file and starts another recorder on the same stream.
+   * Screen sharing remains active, so no new browser permission prompt appears.
+   */
+  public async rotateCapture(): Promise<Blob> {
+    if (!this.mediaStream || !this.mediaRecorder) {
+      throw new Error('Cannot rotate a recording that has not started.');
+    }
+
+    const segment = await this.stopSegment();
+    this.startSegment();
+    return segment;
+  }
+
+  private startSegment() {
+    if (!this.mediaStream) {
+      throw new Error('Cannot start a recording segment without a media stream.');
+    }
+
+    const mimeTypes = [
+      'video/webm;codecs=vp9',
+      'video/webm;codecs=vp8',
+      'video/webm',
+    ];
+    const selectedMimeType = mimeTypes.find((type) => MediaRecorder.isTypeSupported(type)) || 'video/webm';
+    this.recordedChunks = [];
+
+    const recorder = new MediaRecorder(this.mediaStream, {
+      mimeType: selectedMimeType,
+      videoBitsPerSecond: STUDY_CONFIG.VIDEO_BITRATE,
+    });
+    recorder.ondataavailable = (event) => {
+      if (event.data && event.data.size > 0) {
+        this.recordedChunks.push(event.data);
+      }
+    };
+    recorder.start(1000);
+    this.mediaRecorder = recorder;
+  }
+
+  private stopSegment(): Promise<Blob> {
     return new Promise((resolve) => {
-      if (this.autoStopTimer) {
-        clearTimeout(this.autoStopTimer);
-        this.autoStopTimer = null;
+      if (!this.mediaRecorder || this.mediaRecorder.state === 'inactive') {
+        resolve(new Blob(this.recordedChunks, { type: 'video/webm' }));
+        return;
       }
 
-      if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
-        const prevOnStop = this.onStopCallback;
-        this.onStopCallback = (blob) => {
-          if (prevOnStop) prevOnStop(blob);
-          resolve(blob);
-        };
-        this.mediaRecorder.stop();
-      } else {
-        const fullBlob = new Blob(this.recordedChunks, { type: 'video/webm' });
-        this.cleanupStream();
-        resolve(fullBlob);
-      }
+      const recorder = this.mediaRecorder;
+      recorder.onstop = () => {
+        resolve(new Blob(this.recordedChunks, { type: 'video/webm' }));
+      };
+      recorder.stop();
     });
   }
 
@@ -138,6 +155,7 @@ export class ScreenRecordingManager {
     if (this.onEarlyEndedCallback) {
       this.onEarlyEndedCallback();
     }
+    this.cleanupStream();
   }
 
   private cleanupStream() {

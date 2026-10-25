@@ -1,6 +1,6 @@
 {
   "name": "Planora",
-  "description": "A clean, modern project-management SaaS prototype with honest baseline cancellation and account deletion flows.",
+  "description": "A clean, modern project-management SaaS prototype with subscription cancellation and account deletion flows.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
