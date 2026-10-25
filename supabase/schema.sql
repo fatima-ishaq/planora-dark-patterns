@@ -25,7 +25,6 @@ CREATE TABLE IF NOT EXISTS public.sessions (
     viewport_h INTEGER,
     recording_storage_path TEXT,
     status TEXT NOT NULL DEFAULT 'in_progress',
-    attention_check_passed BOOLEAN,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -67,7 +66,6 @@ CREATE TABLE IF NOT EXISTS public.survey_responses (
     session_id TEXT NOT NULL REFERENCES public.sessions(id) ON DELETE CASCADE,
     variant TEXT NOT NULL,
     responses JSONB NOT NULL,
-    attention_check_passed BOOLEAN NOT NULL DEFAULT true,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 

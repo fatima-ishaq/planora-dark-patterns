@@ -14,8 +14,6 @@ import {
   Filter, 
   ArrowLeft, 
   Play, 
-  CheckCircle, 
-  XCircle, 
   Clock, 
   Layers, 
   BarChart3,
@@ -44,7 +42,7 @@ export const AdminDashboard: React.FC = () => {
     metrics: any[];
     survey: any;
     mouseEvents: any[];
-    videoSignedUrl: string | null;
+    videoSignedUrls: { path: string; url: string }[];
   } | null>(null);
 
   // Aggregate heatmap states
@@ -145,15 +143,39 @@ export const AdminDashboard: React.FC = () => {
       supabase.from('task_metrics').select('*').eq('session_id', sess.id),
       supabase.from('survey_responses').select('*').eq('session_id', sess.id).maybeSingle(),
       supabase.from('mouse_events').select('*').eq('session_id', sess.id).order('t_ms', { ascending: true }),
-      supabase.storage.from('recordings').createSignedUrl(`${sess.id}.webm`, 3600),
+      supabase.storage.from('recordings').list('', {
+        search: sess.id,
+        limit: 100,
+      }),
     ]);
+
+    let videoSignedUrls: { path: string; url: string }[] = [];
+    if (!storageRes.error && storageRes.data) {
+      const recordingPaths = storageRes.data
+        .map((file) => file.name)
+        .filter((name) => name === `${sess.id}.webm` || name.startsWith(`${sess.id}_task_`));
+
+      if (recordingPaths.length > 0) {
+        const signedRes = await supabase.storage
+          .from('recordings')
+          .createSignedUrls(recordingPaths, 3600);
+        if (!signedRes.error && signedRes.data) {
+          videoSignedUrls = signedRes.data.reduce<{ path: string; url: string }[]>((urls, file) => {
+            if (file.path && file.signedUrl) {
+              urls.push({ path: file.path, url: file.signedUrl });
+            }
+            return urls;
+          }, []);
+        }
+      }
+    }
 
     setSessionDetail({
       session: sess,
       metrics: mRes.data || [],
       survey: sRes.data || null,
       mouseEvents: evRes.data || [],
-      videoSignedUrl: storageRes.data?.signedUrl || null,
+      videoSignedUrls,
     });
   };
 
@@ -442,14 +464,13 @@ export const AdminDashboard: React.FC = () => {
                       <th className="py-3 px-3">Total Clicks</th>
                       <th className="py-3 px-3">Rage Clicks</th>
                       <th className="py-3 px-3">Backtracks</th>
-                      <th className="py-3 px-3">Attention Check</th>
                       <th className="py-3 px-4 text-right">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#F0ECE4]">
                     {filteredSessions.length === 0 ? (
                       <tr>
-                        <td colSpan={11} className="py-8 text-center text-[#8C867F]">
+                        <td colSpan={10} className="py-8 text-center text-[#8C867F]">
                           No study sessions recorded yet. Completed sessions will populate here automatically.
                         </td>
                       </tr>
@@ -506,20 +527,7 @@ export const AdminDashboard: React.FC = () => {
                               )}
                             </td>
                             <td className="py-3 px-3 text-[#2D2A32]">{totalBacktracks}</td>
-                            <td className="py-3 px-3">
-                              {sess.attention_check_passed === true ? (
-                                <span className="flex items-center gap-1 text-[#10B981] font-semibold text-[11px]">
-                                  <CheckCircle className="w-3.5 h-3.5" /> Pass
-                                </span>
-                              ) : sess.attention_check_passed === false ? (
-                                <span className="flex items-center gap-1 text-[#EF4444] font-semibold text-[11px]">
-                                  <XCircle className="w-3.5 h-3.5" /> Fail
-                                </span>
-                              ) : (
-                                <span className="text-[#8C867F]">N/A</span>
-                              )}
-                            </td>
-                            <td className="py-3 px-4 text-right">
+                                <td className="py-3 px-4 text-right">
                               <span className="text-[#594BA4] font-medium hover:underline">
                                 View &rarr;
                               </span>
@@ -562,12 +570,6 @@ export const AdminDashboard: React.FC = () => {
                   {sessionDetail.session.duration_ms ? `${Math.round(sessionDetail.session.duration_ms / 1000)} seconds` : 'N/A'}
                 </span>
               </div>
-              <div>
-                <span className="text-[#8C867F] block">Attention Check</span>
-                <span className="font-semibold">
-                  {sessionDetail.session.attention_check_passed ? 'Passed (Agree)' : 'Failed / Incomplete'}
-                </span>
-              </div>
             </div>
 
             {/* Video Player & Heatmap Row */}
@@ -579,24 +581,42 @@ export const AdminDashboard: React.FC = () => {
                     <Play className="w-3.5 h-3.5 text-[#8B7FD9]" />
                     <span>Tab Screen Recording Video</span>
                   </h3>
-                  {sessionDetail.videoSignedUrl && (
+                  {sessionDetail.videoSignedUrls.length > 0 && (
                     <a
-                      href={sessionDetail.videoSignedUrl}
-                      download={`${sessionDetail.session.id}.webm`}
+                      href={sessionDetail.videoSignedUrls[0].url}
+                      download={sessionDetail.videoSignedUrls[0].path}
                       className="text-[11px] font-medium text-[#594BA4] hover:underline"
                     >
-                      Download .webm
+                      Download recording
                     </a>
                   )}
                 </div>
 
-                {sessionDetail.videoSignedUrl ? (
-                  <div className="relative aspect-[16/10] bg-black rounded-xl overflow-hidden flex items-center justify-center">
-                    <video
-                      controls
-                      src={sessionDetail.videoSignedUrl}
-                      className="w-full h-full object-contain"
-                    />
+                {sessionDetail.videoSignedUrls.length > 0 ? (
+                  <div className="space-y-4">
+                    {sessionDetail.videoSignedUrls.map((recording) => (
+                      <div key={recording.path} className="space-y-2">
+                        <p className="text-[11px] font-medium text-[#7E7972]">
+                          {recording.path.endsWith('_task_1.webm') ? 'Task 1 recording' :
+                            recording.path.endsWith('_task_2.webm') ? 'Task 2 recording' :
+                              'Session recording'}
+                        </p>
+                        <div className="relative aspect-[16/10] bg-black rounded-xl overflow-hidden flex items-center justify-center">
+                          <video
+                            controls
+                            src={recording.url}
+                            className="w-full h-full object-contain"
+                          />
+                        </div>
+                        <a
+                          href={recording.url}
+                          download={recording.path}
+                          className="text-[11px] font-medium text-[#594BA4] hover:underline"
+                        >
+                          Download {recording.path}
+                        </a>
+                      </div>
+                    ))}
                   </div>
                 ) : (
                   <div className="aspect-[16/10] bg-[#FAF8F5] rounded-xl border border-[#E5E1D8] flex items-center justify-center text-xs text-[#8C867F]">

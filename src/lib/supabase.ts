@@ -87,7 +87,6 @@ export async function updateSessionRecord(
     duration_ms?: number;
     recording_storage_path?: string;
     status?: string;
-    attention_check_passed?: boolean;
   }
 ) {
   if (!supabase) return { error: 'Supabase not configured' };
@@ -144,14 +143,12 @@ export async function insertSurveyResponsesRecord(data: {
   session_id: string;
   variant: StudyVariant;
   responses: Record<string, any>;
-  attention_check_passed: boolean;
 }) {
   if (!supabase) return { error: 'Supabase not configured' };
   return await supabase.from('survey_responses').insert({
     session_id: data.session_id,
     variant: data.variant,
     responses: data.responses,
-    attention_check_passed: data.attention_check_passed,
   });
 }
 

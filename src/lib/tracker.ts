@@ -283,8 +283,11 @@ export class StudyTracker {
   }
 
   public attachScrollContainer() {
-    if (this.scrollContainer) return;
-    this.scrollContainer = document.getElementById('main-content-viewport');
+    const currentContainer = document.getElementById('main-content-viewport');
+    if (this.scrollContainer === currentContainer) return;
+
+    this.scrollContainer?.removeEventListener('scroll', this.handleScroll);
+    this.scrollContainer = currentContainer;
     this.scrollContainer?.addEventListener('scroll', this.handleScroll, { passive: true });
   }
 

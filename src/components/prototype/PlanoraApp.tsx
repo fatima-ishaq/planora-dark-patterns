@@ -147,6 +147,7 @@ export const PlanoraApp: React.FC<PlanoraAppProps> = ({
   const handleVersionACancelComplete = () => {
     handleNavigateSettings('billing');
     tracker?.logCustomEvent('task_completed', { taskNumber: 1 });
+    onTaskComplete(1);
   };
 
   const handleKeepSubscription = () => {

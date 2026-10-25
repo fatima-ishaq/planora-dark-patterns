@@ -58,11 +58,11 @@ In your Supabase dashboard, go to **Authentication &rarr; Users &rarr; Add User*
 4. **Task 1 ("Cancel subscription")**: Participant executes Task 1 on Planora. Completion advances automatically after confirmation, or the participant can skip the task.
 5. **Task 2 ("Delete account")**: Participant executes Task 2 on Planora. Completion advances automatically after confirmation, or the participant can skip the task.
 6. **Upload Screen**: MediaRecorder stops, streams `.webm` blob to private `recordings` bucket with a progress bar and navigation lock.
-7. **Survey**: Reusable survey driven by `src/survey.config.json` (sections A–F, single-choice, multi-select, 1-7 ratings, matrix, attention check).
+7. **Survey**: Reusable survey driven by `src/survey.config.json` (sections A–G, single-choice, multi-select, 1-7 ratings, matrix, and open-text questions).
 8. **Debrief Page**: Full debrief disclosure and contact email.
 9. **`/admin` Portal**:
    - Supabase Auth email/password login.
-   - Filterable sessions table with metrics (time, clicks, rage clicks, backtracks, attention check).
+   - Filterable sessions table with metrics (time, clicks, rage clicks, and backtracks).
    - Session detail view: video player from signed URL, survey answers, log timeline.
    - Spatial mouse heatmap canvas (Heatmap, Click Points, and Path view modes) per session and aggregate across sessions.
    - 1-click CSV exports: `sessions+survey`, `task_metrics`, and `mouse_events`.

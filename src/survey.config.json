@@ -285,24 +285,6 @@
           "required": true,
           "minLabel": "1 - Strongly disagree",
           "maxLabel": "7 - Strongly agree"
-        },
-        {
-          "id": "C10_attention",
-          "code": "C10",
-          "text": "Please select 'Agree' for this item to verify you are reading attentively.",
-          "type": "single_choice",
-          "required": true,
-          "isAttentionCheck": true,
-          "correctAnswer": "Agree",
-          "options": [
-            "Strongly disagree",
-            "Disagree",
-            "Somewhat disagree",
-            "Neutral",
-            "Somewhat agree",
-            "Agree",
-            "Strongly agree"
-          ]
         }
       ]
     },

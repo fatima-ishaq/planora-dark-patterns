@@ -22,8 +22,6 @@ interface SurveyQuestion {
   minLabel?: string;
   maxLabel?: string;
   show_if?: { questionId: string; equals: string };
-  isAttentionCheck?: boolean;
-  correctAnswer?: string;
 }
 
 interface SurveySection {
@@ -115,14 +113,10 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({
 
     setIsSubmitting(true);
     setError(null);
-    const attentionCheckPassed = questions
-      .filter((question) => question.isAttentionCheck)
-      .every((question) => answers[question.id] === question.correctAnswer);
     const result = await insertSurveyResponsesRecord({
       session_id: sessionId,
       variant,
       responses: answers,
-      attention_check_passed: attentionCheckPassed,
     });
 
     if (result.error) {
@@ -130,6 +124,7 @@ export const SurveyPage: React.FC<SurveyPageProps> = ({
       setIsSubmitting(false);
       return;
     }
+
     onSurveyComplete();
   };
 
