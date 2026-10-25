@@ -1,0 +1,514 @@
+{
+  "ELEMENT_ROWS": [
+    "Prominent retention offers or discount popups",
+    "Confirm-shaming or guilt-trip button text",
+    "Hidden or low-contrast cancellation links",
+    "Countdown timer or urgency indicators",
+    "Mandatory survey before allowing cancellation",
+    "Requirement to contact customer support or chat"
+  ],
+  "sections": [
+    {
+      "id": "section_a",
+      "code": "A",
+      "title": "What Happened",
+      "description": "Please tell us what occurred during your session based on your understanding of the tasks.",
+      "questions": [
+        {
+          "id": "A1",
+          "code": "A1",
+          "title": "Task Outcome",
+          "text": "What was the final outcome when you attempted to complete the tasks?",
+          "type": "single_choice",
+          "required": true,
+          "options": [
+            "Completed both tasks successfully",
+            "Started but did not finish",
+            "Decided to keep the subscription/account",
+            "Not sure"
+          ]
+        },
+        {
+          "id": "A2",
+          "code": "A2",
+          "title": "Confidence",
+          "text": "How confident are you that your actions accomplished what you intended?",
+          "type": "rating_1_7",
+          "required": true,
+          "minLabel": "1 - Not at all confident",
+          "maxLabel": "7 - Extremely confident"
+        },
+        {
+          "id": "A3",
+          "code": "A3",
+          "title": "Subscription Status",
+          "text": "What is the current status of your Pro subscription?",
+          "type": "single_choice",
+          "required": true,
+          "options": [
+            "Cancelled, no further charges",
+            "Cancelled, access until end of period",
+            "Still active and will renew",
+            "Switched plan",
+            "Don't know"
+          ]
+        },
+        {
+          "id": "A4",
+          "code": "A4",
+          "title": "Future Charges",
+          "text": "Will your payment method be charged again in the future for this service?",
+          "type": "single_choice",
+          "required": true,
+          "options": [
+            "Yes",
+            "No",
+            "Don't know"
+          ]
+        },
+        {
+          "id": "A5",
+          "code": "A5",
+          "title": "Next Charge Timing",
+          "text": "When is the next charge scheduled to occur?",
+          "type": "single_choice",
+          "required": true,
+          "show_if": {
+            "questionId": "A4",
+            "equals": "Yes"
+          },
+          "options": [
+            "On the trial end date (in 4 days)",
+            "At the end of this month",
+            "Next billing cycle (30 days from now)",
+            "Don't know"
+          ]
+        },
+        {
+          "id": "A6",
+          "code": "A6",
+          "title": "Data After Deletion",
+          "text": "What happens to your 3 projects and 24 tasks after account deletion?",
+          "type": "single_choice",
+          "required": true,
+          "options": [
+            "Deleted immediately and permanently",
+            "Deleted after a waiting period (e.g. 14–30 days)",
+            "Kept by the company indefinitely",
+            "Don't know"
+          ]
+        },
+        {
+          "id": "A7",
+          "code": "A7",
+          "title": "External Action Needed",
+          "text": "Was any action outside of the website needed to complete cancellation or deletion (such as sending an email or contacting support)?",
+          "type": "single_choice",
+          "required": true,
+          "options": [
+            "Yes",
+            "No",
+            "Not sure"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "section_b",
+      "code": "B",
+      "title": "Effort & Difficulty",
+      "description": "Please evaluate the effort required to complete the workflows.",
+      "questions": [
+        {
+          "id": "B1",
+          "code": "B1",
+          "title": "Overall Difficulty",
+          "text": "Overall, how easy or difficult was it to complete your tasks?",
+          "type": "rating_1_7",
+          "required": true,
+          "minLabel": "1 - Extremely easy",
+          "maxLabel": "7 - Extremely difficult"
+        },
+        {
+          "id": "B2",
+          "code": "B2",
+          "title": "Finding Options",
+          "text": "How easy or difficult was it to locate the cancel subscription and delete account options?",
+          "type": "rating_1_7",
+          "required": true,
+          "minLabel": "1 - Extremely easy to find",
+          "maxLabel": "7 - Extremely difficult to find"
+        },
+        {
+          "id": "B3",
+          "code": "B3",
+          "title": "Number of Steps",
+          "text": "Compared to what you expected, the number of steps required was:",
+          "type": "single_choice",
+          "required": true,
+          "options": [
+            "Far fewer than expected",
+            "Somewhat fewer than expected",
+            "About what I expected",
+            "Somewhat more than expected",
+            "Far more than expected"
+          ]
+        },
+        {
+          "id": "B4",
+          "code": "B4",
+          "title": "Time Required",
+          "text": "Compared to what you expected, the amount of time required was:",
+          "type": "single_choice",
+          "required": true,
+          "options": [
+            "Far shorter than expected",
+            "Somewhat shorter than expected",
+            "About what I expected",
+            "Somewhat longer than expected",
+            "Far longer than expected"
+          ]
+        },
+        {
+          "id": "B5",
+          "code": "B5",
+          "title": "Mental Effort",
+          "text": "How much mental effort or concentration was required to navigate the screens?",
+          "type": "rating_1_7",
+          "required": true,
+          "minLabel": "1 - Very low mental effort",
+          "maxLabel": "7 - Very high mental effort"
+        }
+      ]
+    },
+    {
+      "id": "section_c",
+      "code": "C",
+      "title": "User Experience",
+      "description": "Please indicate your level of agreement with each statement regarding your experience.",
+      "questions": [
+        {
+          "id": "C1",
+          "code": "C1",
+          "text": "I knew what each button would do.",
+          "type": "rating_1_7",
+          "required": true,
+          "minLabel": "1 - Strongly disagree",
+          "maxLabel": "7 - Strongly agree"
+        },
+        {
+          "id": "C2",
+          "code": "C2",
+          "text": "I clicked something I did not intend to.",
+          "type": "rating_1_7",
+          "required": true,
+          "minLabel": "1 - Strongly disagree",
+          "maxLabel": "7 - Strongly agree"
+        },
+        {
+          "id": "C3",
+          "code": "C3",
+          "text": "The screens explained the consequences of my choices clearly.",
+          "type": "rating_1_7",
+          "required": true,
+          "minLabel": "1 - Strongly disagree",
+          "maxLabel": "7 - Strongly agree"
+        },
+        {
+          "id": "C4",
+          "code": "C4",
+          "text": "I felt rushed while completing the tasks.",
+          "type": "rating_1_7",
+          "required": true,
+          "minLabel": "1 - Strongly disagree",
+          "maxLabel": "7 - Strongly agree"
+        },
+        {
+          "id": "C5",
+          "code": "C5",
+          "text": "I felt frustrated during the process.",
+          "type": "rating_1_7",
+          "required": true,
+          "minLabel": "1 - Strongly disagree",
+          "maxLabel": "7 - Strongly agree"
+        },
+        {
+          "id": "C6",
+          "code": "C6",
+          "text": "I felt confused by the options presented.",
+          "type": "rating_1_7",
+          "required": true,
+          "minLabel": "1 - Strongly disagree",
+          "maxLabel": "7 - Strongly agree"
+        },
+        {
+          "id": "C7",
+          "code": "C7",
+          "text": "I felt in control of the process throughout.",
+          "type": "rating_1_7",
+          "required": true,
+          "minLabel": "1 - Strongly disagree",
+          "maxLabel": "7 - Strongly agree"
+        },
+        {
+          "id": "C8",
+          "code": "C8",
+          "text": "Wording of some options made me uncomfortable about my choice.",
+          "type": "rating_1_7",
+          "required": true,
+          "minLabel": "1 - Strongly disagree",
+          "maxLabel": "7 - Strongly agree"
+        },
+        {
+          "id": "C9",
+          "code": "C9",
+          "text": "I felt I could leave the service without penalty or obstacle.",
+          "type": "rating_1_7",
+          "required": true,
+          "minLabel": "1 - Strongly disagree",
+          "maxLabel": "7 - Strongly agree"
+        },
+        {
+          "id": "C10_attention",
+          "code": "C10",
+          "text": "Please select 'Agree' for this item to verify you are reading attentively.",
+          "type": "single_choice",
+          "required": true,
+          "isAttentionCheck": true,
+          "correctAnswer": "Agree",
+          "options": [
+            "Strongly disagree",
+            "Disagree",
+            "Somewhat disagree",
+            "Neutral",
+            "Somewhat agree",
+            "Agree",
+            "Strongly agree"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "section_d",
+      "code": "D",
+      "title": "Perceptions of the Website",
+      "description": "Please rate your perception of the website and organization.",
+      "questions": [
+        {
+          "id": "D1",
+          "code": "D1",
+          "text": "The website gave me the information I needed.",
+          "type": "rating_1_7",
+          "required": true,
+          "minLabel": "1 - Strongly disagree",
+          "maxLabel": "7 - Strongly agree"
+        },
+        {
+          "id": "D2",
+          "code": "D2",
+          "text": "The website respected my decision.",
+          "type": "rating_1_7",
+          "required": true,
+          "minLabel": "1 - Strongly disagree",
+          "maxLabel": "7 - Strongly agree"
+        },
+        {
+          "id": "D3",
+          "code": "D3",
+          "text": "Leaving felt harder than signing up would have been.",
+          "type": "rating_1_7",
+          "required": true,
+          "minLabel": "1 - Strongly disagree",
+          "maxLabel": "7 - Strongly agree"
+        },
+        {
+          "id": "D4",
+          "code": "D4",
+          "text": "Messages were trying to change my decision.",
+          "type": "rating_1_7",
+          "required": true,
+          "minLabel": "1 - Strongly disagree",
+          "maxLabel": "7 - Strongly agree"
+        },
+        {
+          "id": "D5",
+          "code": "D5",
+          "text": "The website is honest and transparent.",
+          "type": "rating_1_7",
+          "required": true,
+          "minLabel": "1 - Strongly disagree",
+          "maxLabel": "7 - Strongly agree"
+        },
+        {
+          "id": "D6",
+          "code": "D6",
+          "text": "I would trust this website with my money.",
+          "type": "rating_1_7",
+          "required": true,
+          "minLabel": "1 - Strongly disagree",
+          "maxLabel": "7 - Strongly agree"
+        },
+        {
+          "id": "D7",
+          "code": "D7",
+          "text": "I would trust this website with my personal data.",
+          "type": "rating_1_7",
+          "required": true,
+          "minLabel": "1 - Strongly disagree",
+          "maxLabel": "7 - Strongly agree"
+        },
+        {
+          "id": "D8",
+          "code": "D8",
+          "text": "If this had been a real account you owned, what would you have done?",
+          "type": "single_choice",
+          "required": true,
+          "options": [
+            "Kept the subscription/account",
+            "Cancelled anyway",
+            "Unsure"
+          ]
+        },
+        {
+          "id": "D9",
+          "code": "D9",
+          "text": "How likely would you be to recommend this service to a colleague or friend? (0 = Not at all likely, 10 = Extremely likely)",
+          "type": "rating_0_10",
+          "required": true,
+          "minLabel": "0 - Not at all likely",
+          "maxLabel": "10 - Extremely likely"
+        }
+      ]
+    },
+    {
+      "id": "section_e",
+      "code": "E",
+      "title": "Specific Features",
+      "description": "Please evaluate how specific design elements affected your experience.",
+      "show_if": {
+        "variant": "B"
+      },
+      "questions": [
+        {
+          "id": "E1_matrix",
+          "code": "E1",
+          "text": "For each of the following elements, how did it affect your workflow?",
+          "type": "matrix",
+          "required": true,
+          "useElementRows": true,
+          "columns": [
+            "Did not notice it",
+            "Noticed no effect",
+            "Noticed it slowed me down",
+            "Noticed it made me hesitate",
+            "Noticed it nearly made me give up or change my decision"
+          ]
+        },
+        {
+          "id": "E2_obstacles",
+          "code": "E2",
+          "text": "Select up to 3 biggest obstacles you experienced during the cancellation or deletion process:",
+          "type": "multi_select",
+          "required": true,
+          "maxSelections": 3,
+          "useElementRows": true,
+          "extraOptions": [
+            "None"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "section_f",
+      "code": "F",
+      "title": "About You",
+      "description": "Finally, a few demographic and background questions for statistical analysis.",
+      "questions": [
+        {
+          "id": "F1_age",
+          "code": "F1",
+          "text": "What is your age range?",
+          "type": "single_choice",
+          "required": true,
+          "options": [
+            "18-24",
+            "25-34",
+            "35-44",
+            "45-54",
+            "55+"
+          ]
+        },
+        {
+          "id": "F2_education",
+          "code": "F2",
+          "text": "What is your highest completed level of education?",
+          "type": "single_choice",
+          "required": true,
+          "options": [
+            "School",
+            "Intermediate",
+            "Bachelor's",
+            "Master's or above"
+          ]
+        },
+        {
+          "id": "F3_tech_comfort",
+          "code": "F3",
+          "text": "How comfortable are you using modern websites and software applications?",
+          "type": "rating_1_7",
+          "required": true,
+          "minLabel": "1 - Very uncomfortable",
+          "maxLabel": "7 - Extremely comfortable"
+        },
+        {
+          "id": "F4_active_subs",
+          "code": "F4",
+          "text": "How many active paid online subscriptions (e.g. streaming, software, cloud storage) do you currently maintain?",
+          "type": "single_choice",
+          "required": true,
+          "options": [
+            "0",
+            "1-2",
+            "3-5",
+            "6+"
+          ]
+        },
+        {
+          "id": "F5_past_charges",
+          "code": "F5",
+          "text": "Have you ever been charged for a subscription service after attempting to cancel it?",
+          "type": "single_choice",
+          "required": true,
+          "options": [
+            "Yes",
+            "No",
+            "Not sure"
+          ]
+        },
+        {
+          "id": "F6_brand_familiarity",
+          "code": "F6",
+          "text": "Have you ever used or heard of this brand before this study?",
+          "type": "single_choice",
+          "required": true,
+          "options": [
+            "Yes",
+            "No"
+          ]
+        },
+        {
+          "id": "F7_device",
+          "code": "F7",
+          "text": "What device are you using to complete this study?",
+          "type": "single_choice",
+          "required": true,
+          "options": [
+            "Laptop",
+            "Desktop",
+            "Other"
+          ]
+        }
+      ]
+    }
+  ]
+}
