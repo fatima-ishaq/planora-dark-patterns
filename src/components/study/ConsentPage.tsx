@@ -68,8 +68,23 @@ export const ConsentPage: React.FC<ConsentPageProps> = ({ onConsentGiven }) => {
         {/* Terms notice */}
         <div className="text-xs text-[#756F67] space-y-1.5 p-3 rounded-xl bg-[#F7F5F0]">
           <p>
-            Participation is entirely voluntary. You may stop at any point without penalty by closing your browser tab. If you have questions, contact the research team at <a href={`mailto:${STUDY_CONFIG.CONTACT_EMAIL}`} className="underline font-medium text-[#594BA4]">{STUDY_CONFIG.CONTACT_EMAIL}</a>.
+            Participation is entirely voluntary. You may stop at any point without penalty by closing your browser tab. If you have questions about the study, you may contact any member of the research team:
           </p>
+          <ul className="space-y-1">
+            {STUDY_CONFIG.CONTACTS.map((contact) => (
+              <li key={contact.email}>
+                <span className="font-medium text-[#524E48]">
+                  {contact.name}, {contact.affiliation}:{' '}
+                </span>
+                <a
+                  href={`mailto:${contact.email}`}
+                  className="underline font-medium text-[#594BA4]"
+                >
+                  {contact.email}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
 
         {/* Consent Checkbox */}

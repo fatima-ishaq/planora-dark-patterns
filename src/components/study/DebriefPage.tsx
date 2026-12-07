@@ -1,12 +1,8 @@
 import React from 'react';
-import { CheckCircle2, Mail, ExternalLink, RefreshCw } from 'lucide-react';
+import { CheckCircle2, Mail } from 'lucide-react';
 import { STUDY_CONFIG } from '../../study.config';
 
-interface DebriefPageProps {
-  onRestartDemo?: () => void;
-}
-
-export const DebriefPage: React.FC<DebriefPageProps> = ({ onRestartDemo }) => {
+export const DebriefPage: React.FC = () => {
   return (
     <div 
       id="page-debrief"
@@ -27,7 +23,7 @@ export const DebriefPage: React.FC<DebriefPageProps> = ({ onRestartDemo }) => {
             data-testid="text-debrief-statement"
             className="text-sm text-[#4A4650] leading-relaxed max-w-md mx-auto"
           >
-            This study compared two versions of a subscription flow. One of them used design techniques that make cancelling harder. Thank you for taking part.
+            This study compared two versions of cancellation and account-deletion flows. One version used design techniques that could make these actions harder to find and complete. If either task felt difficult or you could not complete it, this reflected the interface design being studied, not a failure on your part. Thank you for taking part.
           </p>
         </div>
 
@@ -36,32 +32,33 @@ export const DebriefPage: React.FC<DebriefPageProps> = ({ onRestartDemo }) => {
           <p className="leading-relaxed">
             Your responses and interaction metrics help empirical researchers measure the cognitive friction, effort, and transparency differences between straightforward user interfaces and deceptive patterns in subscription management.
           </p>
-          <div className="pt-2 flex items-center gap-1.5 text-[#5546A6] font-medium">
+          <div className="pt-2 flex items-start gap-1.5 text-[#5546A6] font-medium">
             <Mail className="w-3.5 h-3.5" />
-            <span>Questions or feedback? Contact us at: </span>
-            <a 
-              href={`mailto:${STUDY_CONFIG.CONTACT_EMAIL}`}
-              className="underline hover:text-[#3C2E85]"
-            >
-              {STUDY_CONFIG.CONTACT_EMAIL}
-            </a>
+            <div>
+              <p>Questions or feedback? You may contact any member of the research team:</p>
+              <ul className="mt-1 space-y-1">
+                {STUDY_CONFIG.CONTACTS.map((contact) => (
+                  <li key={contact.email}>
+                    <span className="text-[#6F6A62]">
+                      {contact.name}, {contact.affiliation}:{' '}
+                    </span>
+                    <a
+                      href={`mailto:${contact.email}`}
+                      className="underline hover:text-[#3C2E85]"
+                    >
+                      {contact.email}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
 
-        {/* Closing actions */}
-        <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <div className="pt-2">
           <p className="text-xs text-[#8C867F]">
             You may now safely close this browser tab.
           </p>
-          {onRestartDemo && (
-            <button
-              onClick={onRestartDemo}
-              className="px-4 py-2 text-xs font-medium text-[#4A4650] hover:text-[#2D2A32] bg-[#FAF8F5] hover:bg-[#F0ECE4] border border-[#D5D0C6] rounded-full transition-colors flex items-center gap-1.5 cursor-pointer"
-            >
-              <RefreshCw className="w-3 h-3" />
-              <span>Run another test session</span>
-            </button>
-          )}
         </div>
       </div>
     </div>

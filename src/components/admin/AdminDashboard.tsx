@@ -18,7 +18,9 @@ import {
   Layers, 
   BarChart3,
   RefreshCw,
-  AlertCircle
+  AlertCircle,
+  Trash2,
+  Loader2
 } from 'lucide-react';
 
 export const AdminDashboard: React.FC = () => {
@@ -33,6 +35,8 @@ export const AdminDashboard: React.FC = () => {
   const [taskMetrics, setTaskMetrics] = useState<any[]>([]);
   const [surveyResponses, setSurveyResponses] = useState<any[]>([]);
   const [loadingData, setLoadingData] = useState(false);
+  const [deletingSessionId, setDeletingSessionId] = useState<string | null>(null);
+  const [sessionActionMessage, setSessionActionMessage] = useState<string | null>(null);
 
   // Filters & Selected views
   const [variantFilter, setVariantFilter] = useState<'ALL' | 'A' | 'B'>('ALL');
@@ -179,6 +183,75 @@ export const AdminDashboard: React.FC = () => {
     });
   };
 
+  const handleDeleteSession = async (sess: any) => {
+    const confirmed = window.confirm(
+      `Permanently delete session ${sess.id} and its task metrics, mouse events, survey response, and recordings? This cannot be undone.`
+    );
+    if (!confirmed || !supabase) return;
+
+    setDeletingSessionId(sess.id);
+    setSessionActionMessage(null);
+
+    let recordingsDeleted = false;
+    try {
+      const { data: files, error: listError } = await supabase.storage
+        .from('recordings')
+        .list('', { search: sess.id, limit: 100 });
+
+      if (listError) {
+        throw new Error(`Could not check session recordings: ${listError.message}`);
+      }
+
+      const recordingPaths = (files || [])
+        .map((file) => file.name)
+        .filter((name) =>
+          (name === `${sess.id}.webm` || name.startsWith(`${sess.id}_task_`))
+          && name.endsWith('.webm')
+        );
+
+      if (recordingPaths.length > 0) {
+        const { error: storageError } = await supabase.storage
+          .from('recordings')
+          .remove(recordingPaths);
+
+        if (storageError) {
+          throw new Error(`Could not delete session recordings: ${storageError.message}`);
+        }
+        recordingsDeleted = true;
+      }
+
+      const { data, error } = await supabase
+        .from('sessions')
+        .delete()
+        .eq('id', sess.id)
+        .select('id')
+        .maybeSingle();
+
+      if (error) {
+        const recordingNote = recordingsDeleted ? ' Session recordings were deleted.' : '';
+        throw new Error(`Could not delete session record: ${error.message}.${recordingNote}`);
+      }
+      if (!data) {
+        const recordingNote = recordingsDeleted ? ' Session recordings were deleted.' : '';
+        throw new Error(`No session record was deleted; it may already be gone.${recordingNote}`);
+      }
+
+      setSessions((current) => current.filter((session) => session.id !== sess.id));
+      setTaskMetrics((current) => current.filter((metric) => metric.session_id !== sess.id));
+      setSurveyResponses((current) => current.filter((response) => response.session_id !== sess.id));
+      if (selectedSessionId === sess.id) {
+        setSelectedSessionId(null);
+        setSessionDetail(null);
+      }
+      setSessionActionMessage(`Session ${sess.id} and its related data were deleted.`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'An unexpected error occurred.';
+      setSessionActionMessage(`Unable to fully delete session ${sess.id}: ${message}`);
+    } finally {
+      setDeletingSessionId(null);
+    }
+  };
+
   // Load Aggregate Heatmap Data
   const loadAggregateHeatmap = async () => {
     if (!supabase) return;
@@ -225,8 +298,28 @@ export const AdminDashboard: React.FC = () => {
 
   const handleExportMouseEvents = async () => {
     if (!supabase) return;
-    const { data } = await supabase.from('mouse_events').select('*').limit(50000);
-    exportMouseEventsCsv(data || []);
+
+    const pageSize = 1000;
+    const events: any[] = [];
+
+    for (let from = 0; ; from += pageSize) {
+      const { data, error } = await supabase
+        .from('mouse_events')
+        .select('*')
+        .order('id', { ascending: true })
+        .range(from, from + pageSize - 1);
+
+      if (error) {
+        console.error('Error loading mouse events for export:', error);
+        window.alert(`Unable to export mouse events: ${error.message}`);
+        return;
+      }
+
+      events.push(...(data || []));
+      if (!data || data.length < pageSize) break;
+    }
+
+    exportMouseEventsCsv(events);
   };
 
   // Filtered Sessions
@@ -449,6 +542,16 @@ export const AdminDashboard: React.FC = () => {
               </span>
             </div>
 
+            {sessionActionMessage && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="rounded-xl border border-[#E5E1D8] bg-white px-4 py-3 text-xs text-[#524E48]"
+              >
+                {sessionActionMessage}
+              </div>
+            )}
+
             {/* Table */}
             <div className="bg-white rounded-2xl border border-[#EBE7DF] overflow-hidden shadow-[0_2px_12px_rgba(45,42,50,0.03)]">
               <div className="overflow-x-auto">
@@ -527,10 +630,34 @@ export const AdminDashboard: React.FC = () => {
                               )}
                             </td>
                             <td className="py-3 px-3 text-[#2D2A32]">{totalBacktracks}</td>
-                                <td className="py-3 px-4 text-right">
-                              <span className="text-[#594BA4] font-medium hover:underline">
-                                View &rarr;
-                              </span>
+                            <td className="py-3 px-4 text-right">
+                              <div className="flex items-center justify-end gap-3">
+                                <button
+                                  type="button"
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    void handleSelectSession(sess);
+                                  }}
+                                  className="text-[#594BA4] font-medium hover:underline cursor-pointer"
+                                >
+                                  View &rarr;
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    void handleDeleteSession(sess);
+                                  }}
+                                  disabled={deletingSessionId !== null}
+                                  aria-label={`Delete session ${sess.id}`}
+                                  title="Delete session and related data"
+                                  className="inline-flex items-center justify-center rounded-full p-1.5 text-[#CF1322] hover:bg-[#FFF1F0] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                                >
+                                  {deletingSessionId === sess.id
+                                    ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                    : <Trash2 className="w-3.5 h-3.5" />}
+                                </button>
+                              </div>
                             </td>
                           </tr>
                         );

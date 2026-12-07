@@ -293,7 +293,7 @@ export default function App() {
 
       {/* 8. Debrief Page */}
       {step === 'debrief' && (
-        <DebriefPage onRestartDemo={handleRestartDemo} />
+        <DebriefPage />
       )}
     </div>
   );

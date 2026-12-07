@@ -7,6 +7,9 @@
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",
+    "analyze:mouse-events": "node scripts/analyze-mouse-events.mjs",
+    "analyze:exit-friction": "node scripts/analyze-exit-friction.mjs",
+    "generate:maps": "node scripts/generate-mouse-maps.mjs",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit"
   },
