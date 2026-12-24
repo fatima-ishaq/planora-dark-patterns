@@ -34,7 +34,7 @@ export const STUDY_CONFIG: StudyConfig = {
       email: 'i.sohail.28996@khi.iba.edu.pk',
     },
   ],
-  MAX_RECORDING_MINUTES: 15, // raised from 8: Variant B flows are intentionally long
+  MAX_RECORDING_MINUTES: 15, // Variant B flows are intentionally long
   VIDEO_BITRATE: 800000, // 800 kbps
   FORCED_VARIANT: null,  // Set to 'A' or 'B' to force, or null to auto-balance via assign_variant() / URL ?v=
 };
